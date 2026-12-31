@@ -1,3 +1,30 @@
+munu1995
+BEROJGAR
+Repository navigation
+Code
+Issues
+Pull requests
+Agents
+Actions
+Projects
+Wiki
+Security and quality
+BEROJGAR/.github/workflows
+/build-apk.yml
+Go to file
+t
+T
+munu1995
+munu1995
+Add GitHub Actions workflow to build BEROJGAR APK
+abab41f
+ · 
+1 hour ago
+35 lines (27 loc) · 748 Bytes
+
+Code
+
+Blame
 name: Build BEROJGAR APK
 
 on:
@@ -33,3 +60,7 @@ jobs:
         with:
           name: BEROJGAR-debug-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+Symbols
+Symbol outline not available for this file
+To inspect a symbol, try clicking on the symbol directly in the code view.
+Code navigation supports a limited number of languages. See which languages are supported.
