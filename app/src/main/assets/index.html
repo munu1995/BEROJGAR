@@ -1,145 +1,42 @@
 <!DOCTYPE html>
 <html lang="as">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#123047">
-<title>BEROJGAR | জনসাধাৰণৰ কামৰ তথ্য</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123047">
+<title>BEROJGAR | Panchayat Work Management</title>
 <style>
-:root{--navy:#123047;--teal:#0e9f91;--orange:#e98225;--bg:#f2f7f8;--ink:#18313d;--muted:#647782;--line:#e1eaec}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;color:var(--ink)}
-header{background:linear-gradient(120deg,#0e5664,#123047 65%,#146b69);color:white;padding:17px 5vw 22px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{font-size:27px;font-weight:900;letter-spacing:1px}.brand small{display:block;color:#ffb2a8;font-size:11px;letter-spacing:2px}.profile{font-weight:700}.sub{opacity:.9;margin-top:10px;font-size:14px}
-.lang{border:1px solid #ffffff80;background:#fff;color:var(--navy);padding:9px 13px;border-radius:10px;font-weight:800}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}.tab{border:1px solid #ffffff66;background:#ffffff15;color:white;padding:10px 13px;border-radius:11px;cursor:pointer}.tab.active{background:white;color:var(--navy);font-weight:800}
-main{max-width:1120px;margin:20px auto;padding:0 14px}.panel{display:none}.panel.active{display:block}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{background:white;border-radius:15px;padding:16px;box-shadow:0 5px 22px #163a4a0d;border:1px solid var(--line);margin-bottom:14px}.card h2,.card h3{margin:0 0 12px;color:var(--navy)}
-label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px;color:#435c67}input,select,textarea{width:100%;border:1px solid #cfdbdf;border-radius:9px;padding:10px;background:#fbfdfd;font:inherit;color:var(--ink)}textarea{min-height:65px}.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.btn{border:0;border-radius:9px;padding:10px 14px;background:var(--teal);color:white;font-weight:800;cursor:pointer;margin:6px 5px 0 0}.btn.alt{background:var(--navy)}.btn.orange{background:var(--orange)}.btn.light{background:#e9f3f4;color:var(--navy)}.muted{color:var(--muted);font-size:13px}
-.job{border:1px solid #dbe7e9;padding:12px;border-radius:11px;margin:8px 0;background:#fbfefe}.tag{display:inline-block;background:#e4f5f1;color:#087567;border-radius:30px;padding:3px 9px;font-size:11px;font-weight:800}
-.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:550px}th,td{padding:9px;border-bottom:1px solid #e4ecee;text-align:left;font-size:13px}th{background:#edf5f5;color:var(--navy)}
-.publichead{background:linear-gradient(120deg,#e0f7f2,#eef5ff);padding:17px;border-radius:13px}.metric{font-size:22px;font-weight:900;color:#087d73}.notice{background:#fff5e8;border-left:4px solid var(--orange);padding:11px;border-radius:8px;font-size:13px;margin-top:12px}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
-@media(max-width:700px){.grid,.row{grid-template-columns:1fr}.brand{font-size:23px}main{margin-top:13px}.card{padding:13px}}
-</style>
-</head>
-<body>
-<header>
- <div class="top">
-  <div><div class="brand">BEROJGAR <small>পঞ্চায়ত কাম পৰিচালনা / PANCHAYAT WORK MANAGEMENT</small></div><div class="profile">Porag Saikia</div></div>
-  <button class="lang" id="langBtn" onclick="toggleLang()">English</button>
- </div>
- <div class="sub" data-as="গাঁও পঞ্চায়তৰ কাম, শ্ৰমিকৰ উপস্থিতি আৰু ৰাজহুৱা তথ্য একেটা ঠাইত" data-en="Panchayat work, worker attendance and public information in one place">গাঁও পঞ্চায়তৰ কাম, শ্ৰমিকৰ উপস্থিতি আৰু ৰাজহুৱা তথ্য একেটা ঠাইত</div>
- <nav class="tabs">
-  <button class="tab active" data-panel="manage" data-as="কাম পৰিচালনা" data-en="Manage Work">কাম পৰিচালনা</button>
-  <button class="tab" data-panel="workers" data-as="শ্ৰমিক" data-en="Workers">শ্ৰমিক</button>
-  <button class="tab" data-panel="attendance" data-as="উপস্থিতি" data-en="Attendance">উপস্থিতি</button>
-  <button class="tab" data-panel="public" data-as="ৰাইজৰ বাবে" data-en="Public View">ৰাইজৰ বাবে</button>
-  <button class="tab" data-panel="backup" data-as="ৰপ্তানি / বেকআপ" data-en="Export / Backup">ৰপ্তানি / বেকআপ</button>
- </nav>
-</header>
-<main>
-<section id="manage" class="panel active">
- <div class="grid">
-  <div class="card"><h2 data-as="নতুন কাম যোগ কৰক" data-en="Add New Work">নতুন কাম যোগ কৰক</h2>
-   <label data-as="কামৰ নাম" data-en="Work name">কামৰ নাম</label><input id="workName" placeholder="উদাহৰণ: পথ মেৰামতি">
-   <div class="row"><div><label data-as="গাঁও / ৱাৰ্ড" data-en="Village / Ward">গাঁও / ৱাৰ্ড</label><input id="workWard"></div><div><label data-as="আবণ্টিত ধন (₹)" data-en="Allocated amount (₹)">আবণ্টিত ধন (₹)</label><input id="workAmount" type="number" min="0"></div></div>
-   <div class="row"><div><label data-as="আৰম্ভৰ তাৰিখ" data-en="Start date">আৰম্ভৰ তাৰিখ</label><input id="workStart" type="date"></div><div><label data-as="শেষৰ তাৰিখ" data-en="End date">শেষৰ তাৰিখ</label><input id="workEnd" type="date"></div></div>
-   <label data-as="কামৰ বিৱৰণ" data-en="Work details">কামৰ বিৱৰণ</label><textarea id="workDetails"></textarea>
-   <button class="btn" onclick="addWork()" data-as="কাম সংৰক্ষণ কৰক" data-en="Save Work">কাম সংৰক্ষণ কৰক</button>
-  </div>
-  <div class="card"><h2 data-as="কামৰ তালিকা" data-en="Work List">কামৰ তালিকা</h2><div id="workList" class="muted">এতিয়ালৈ কোনো কাম যোগ কৰা হোৱা নাই।</div></div>
- </div>
-</section>
-<section id="workers" class="panel">
- <div class="grid">
-  <div class="card"><h2 data-as="শ্ৰমিক যোগ কৰক" data-en="Add Worker">শ্ৰমিক যোগ কৰক</h2>
-   <label data-as="শ্ৰমিকৰ নাম" data-en="Worker name">শ্ৰমিকৰ নাম</label><input id="workerName">
-   <div class="row"><div><label data-as="জব কাৰ্ড নম্বৰ" data-en="Job card number">জব কাৰ্ড নম্বৰ</label><input id="workerCard"></div><div><label data-as="মোবাইল নম্বৰ" data-en="Mobile number">মোবাইল নম্বৰ</label><input id="workerMobile" inputmode="numeric"></div></div>
-   <button class="btn" onclick="addWorker()" data-as="শ্ৰমিক সংৰক্ষণ কৰক" data-en="Save Worker">শ্ৰমিক সংৰক্ষণ কৰক</button>
-  </div>
-  <div class="card"><h2 data-as="শ্ৰমিকৰ তালিকা" data-en="Worker List">শ্ৰমিকৰ তালিকা</h2><div id="workerList" class="muted">এতিয়ালৈ কোনো শ্ৰমিক যোগ কৰা হোৱা নাই।</div></div>
- </div>
-</section>
-<section id="attendance" class="panel">
- <div class="card"><h2 data-as="দৈনিক উপস্থিতি" data-en="Daily Attendance">দৈনিক উপস্থিতি</h2>
-  <div class="row"><div><label data-as="কাম বাছনি কৰক" data-en="Select work">কাম বাছনি কৰক</label><select id="attWork"></select></div><div><label data-as="তাৰিখ" data-en="Date">তাৰিখ</label><input id="attDate" type="date"></div></div>
-  <div id="attWorkers" class="muted">প্ৰথমে শ্ৰমিক আৰু কাম যোগ কৰক।</div>
-  <button class="btn" onclick="saveAttendance()" data-as="উপস্থিতি সংৰক্ষণ কৰক" data-en="Save Attendance">উপস্থিতি সংৰক্ষণ কৰক</button>
-  <div id="attMessage" class="muted"></div>
- </div>
- <div class="card"><h3 data-as="উপস্থিতিৰ ৰেকৰ্ড" data-en="Attendance Records">উপস্থিতিৰ ৰেকৰ্ড</h3><div id="attList"></div></div>
-</section>
-<section id="public" class="panel">
- <div class="publichead"><h2 data-as="ৰাইজৰ বাবে — ৰাজহুৱা তথ্য" data-en="For the Public — Public Information">ৰাইজৰ বাবে — ৰাজহুৱা তথ্য</h2><p data-as="ইয়াত প্ৰকাশ কৰা কামৰ বিৱৰণ, আবণ্টিত ধন আৰু সময়সীমা ৰাইজে চাব পাৰিব।" data-en="The public can view published work details, allocated funds and timelines here.">ইয়াত প্ৰকাশ কৰা কামৰ বিৱৰণ, আবণ্টিত ধন আৰু সময়সীমা ৰাইজে চাব পাৰিব।</p></div>
- <div id="publicJobs"></div>
- <div class="notice" data-as="গোপনীয়তা: শ্ৰমিকৰ মোবাইল নম্বৰ আৰু জব কাৰ্ড নম্বৰ ৰাজহুৱা পৃষ্ঠাত দেখুওৱা নহয়।" data-en="Privacy: Workers' mobile numbers and job card numbers are not shown on the public page.">গোপনীয়তা: শ্ৰমিকৰ মোবাইল নম্বৰ আৰু জব কাৰ্ড নম্বৰ ৰাজহুৱা পৃষ্ঠাত দেখুওৱা নহয়।</div>
-</section>
-<section id="backup" class="panel">
- <div class="card"><h2 data-as="ৰপ্তানি আৰু বেকআপ" data-en="Export and Backup">ৰপ্তানি আৰু বেকআপ</h2>
-  <p class="muted" data-as="আপোনাৰ তথ্য এই ডিভাইচৰ ব্ৰাউজাৰত সংৰক্ষিত হয়। সময়ে সময়ে JSON বেকআপ ডাউনলোড কৰি ৰাখক।" data-en="Your data is stored in this device's browser. Download a JSON backup regularly.">আপোনাৰ তথ্য এই ডিভাইচৰ ব্ৰাউজাৰত সংৰক্ষিত হয়। সময়ে সময়ে JSON বেকআপ ডাউনলোড কৰি ৰাখক।</p>
-  <button class="btn" onclick="exportCSV()" data-as="Excel / CSV ডাউনলোড" data-en="Download Excel / CSV">Excel / CSV ডাউনলোড</button>
-  <button class="btn alt" onclick="backupJSON()" data-as="JSON বেকআপ" data-en="JSON Backup">JSON বেকআপ</button>
-  <label data-as="JSON বেকআপ পুনৰ সংস্থাপন" data-en="Restore JSON backup">JSON বেকআপ পুনৰ সংস্থাপন</label><input type="file" id="restoreFile" accept=".json,application/json">
-  <button class="btn orange" onclick="restoreJSON()" data-as="বেকআপ পুনৰ সংস্থাপন কৰক" data-en="Restore Backup">বেকআপ পুনৰ সংস্থাপন কৰক</button>
-  <div class="notice" data-as="গুৰুত্বপূৰ্ণ: এই সংস্কৰণত অনলাইন ক্লাউড, একাধিক মোবাইলৰ মাজত ছিংক, লগইন বা OTP এতিয়াও সংযোগ কৰা হোৱা নাই।" data-en="Important: This version does not yet include online cloud sync, multi-device sharing, login or OTP.">গুৰুত্বপূৰ্ণ: এই সংস্কৰণত অনলাইন ক্লাউড, একাধিক মোবাইলৰ মাজত ছিংক, লগইন বা OTP এতিয়াও সংযোগ কৰা হোৱা নাই।</div>
- </div>
-</section>
-</main>
-<footer>BEROJGAR • <span data-as="পঞ্চায়ত কামৰ তথ্য ব্যৱস্থা" data-en="Panchayat Work Information System">পঞ্চায়ত কামৰ তথ্য ব্যৱস্থা</span></footer>
+:root{--navy:#123047;--teal:#0e9f91;--bg:#f2f6f8;--ink:#183243;--muted:#637887;--line:#dce5e9;--red:#c43d4b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,"Noto Sans Assamese",sans-serif}.wrap{max-width:1000px;margin:auto;padding:14px}.hero{background:linear-gradient(135deg,#123047,#176c72);color:white;padding:20px;border-radius:18px;margin-bottom:14px}.hero h1{margin:0;font-size:28px;letter-spacing:1px}.hero p{margin:6px 0 0;opacity:.9}.bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.tabs button,.btn{border:0;border-radius:10px;padding:11px 14px;background:var(--navy);color:white;font-weight:650;cursor:pointer}.tabs button.active{background:var(--teal)}.btn.alt{background:#e4eef1;color:var(--navy)}.btn.red{background:var(--red)}.panel,.card{background:white;border:1px solid var(--line);border-radius:15px;padding:16px;margin:12px 0;box-shadow:0 3px 12px #15384a0a}.panel h2,.card h3{margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:11px}label{display:block;font-weight:650;font-size:13px;margin-bottom:5px}input,textarea,select{width:100%;padding:11px;border:1px solid #cbd8de;border-radius:9px;background:white;font:inherit;color:var(--ink)}textarea{min-height:85px;resize:vertical}.field{margin-bottom:11px}.muted{color:var(--muted);font-size:13px}.hidden{display:none!important}.item{border:1px solid var(--line);border-radius:12px;padding:12px;margin:9px 0}.itemhead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.pill{display:inline-block;background:#e6f5f2;color:#08776d;border-radius:30px;padding:3px 9px;font-size:12px}.photo{width:76px;height:76px;object-fit:cover;border-radius:10px;border:1px solid var(--line);margin:5px 5px 0 0}.photos{display:flex;flex-wrap:wrap}.workerrow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}.workerrow:last-child{border:0}.status{display:flex;gap:12px;flex-wrap:wrap}.status label{font-weight:500}.status input{width:auto}.notice{padding:10px;border-radius:10px;background:#fff5dc;color:#745000;font-size:13px}.footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+</style></head>
+<body><main class="wrap">
+<header class="hero"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h1>BEROJGAR <span style="font-size:18px">বেৰোজগাৰ</span></h1><p id="tagline">গাঁও পঞ্চায়তৰ কাম, শ্ৰমিকৰ উপস্থিতি আৰু ৰাজহুৱা তথ্য একেটা ঠাইত</p><p style="margin-top:9px;font-weight:700">Porag Saikia</p></div><button class="btn alt" id="langBtn" onclick="toggleLang()">English</button></div></header>
+<div class="bar tabs"><button class="active" data-tab="works" onclick="showTab('works',this)">কাম / Works</button><button data-tab="workers" onclick="showTab('workers',this)">শ্ৰমিক / Workers</button><button data-tab="attendance" onclick="showTab('attendance',this)">উপস্থিতি / Attendance</button><button data-tab="public" onclick="showTab('public',this)">ৰাইজৰ বাবে / Public</button><button data-tab="backup" onclick="showTab('backup',this)">ৰপ্তানি / Backup</button></div>
+<section id="works" class="panel"><h2>কাম পৰিচালনা / Work Management</h2><form id="workForm"><input type="hidden" id="workId"><div class="grid"><div class="field"><label>কামৰ নাম / Work name *</label><input id="workName" required></div><div class="field"><label>গাঁও / ৱাৰ্ড / Village / Ward</label><input id="workWard"></div><div class="field"><label>আবণ্টিত ধন / Allocated budget (₹)</label><input id="workBudget" type="number" min="0" step="0.01"></div><div class="field"><label>আৰম্ভণিৰ তাৰিখ / Start date</label><input id="workStart" type="date"></div><div class="field"><label>শেষ তাৰিখ / End date</label><input id="workEnd" type="date"></div><div class="field"><label>কামৰ ফটো / Work photos</label><input id="workPhotos" type="file" accept="image/*" multiple></div></div><div class="field"><label>বিৱৰণ / Description</label><textarea id="workDesc"></textarea></div><button class="btn" type="submit">সংৰক্ষণ / Save work</button> <button class="btn alt" type="button" onclick="resetWork()">নতুনকৈ / Clear</button></form><div id="workList"></div></section>
+<section id="workers" class="panel hidden"><h2>শ্ৰমিক পৰিচালনা / Worker Management</h2><form id="workerForm"><input type="hidden" id="workerId"><div class="grid"><div class="field"><label>শ্ৰমিকৰ নাম / Worker name *</label><input id="workerName" required></div><div class="field"><label>জব কাৰ্ড নম্বৰ / Job card number</label><input id="workerJob"></div><div class="field"><label>মোবাইল / Mobile</label><input id="workerMobile" type="tel"></div><div class="field"><label>শ্ৰমিকৰ ফটো / Worker photo</label><input id="workerPhoto" type="file" accept="image/*"></div></div><button class="btn" type="submit">সংৰক্ষণ / Save worker</button> <button class="btn alt" type="button" onclick="resetWorker()">নতুনকৈ / Clear</button></form><div id="workerList"></div></section>
+<section id="attendance" class="panel hidden"><h2>দৈনিক উপস্থিতি / Daily Attendance</h2><div class="grid"><div class="field"><label>তাৰিখ / Date</label><input type="date" id="attDate"></div><div class="field"><label>কাম বাছনি / Select work</label><select id="attWork"></select></div></div><div class="notice">এজন শ্ৰমিকক একেটা তাৰিখত সমগ্ৰ এপত কেৱল এটা কামতহে উপস্থিতি দিব পাৰিব। ভুল শুধৰাবলৈ একেটা কাম আৰু তাৰিখ পুনৰ খুলি সম্পাদনা কৰক।</div><div id="attendanceList"></div><button class="btn" onclick="saveAttendance()">উপস্থিতি সংৰক্ষণ / Save attendance</button></section>
+<section id="public" class="panel hidden"><h2>ৰাইজৰ বাবে — ৰাজহুৱা তথ্য / Public information</h2><p class="muted">ইয়াত প্ৰকাশ কৰা কামৰ বিৱৰণ, আবণ্টিত ধন, সময়সীমা আৰু ফটো চাব পাৰিব। শ্ৰমিকৰ ব্যক্তিগত মোবাইল আৰু জব কাৰ্ড প্ৰকাশ কৰা নহয়।</p><div id="publicList"></div></section>
+<section id="backup" class="panel hidden"><h2>ৰপ্তানি / Export & Backup</h2><p>তথ্যৰ এটা JSON বেকআপ ডাউনলোড কৰক বা Excel-ত খুলিব পৰা CSV ৰপ্তানি কৰক।</p><div class="bar"><button class="btn" onclick="backupJSON()">JSON Backup</button><button class="btn" onclick="exportCSV()">CSV / Excel</button><button class="btn alt" onclick="shareSummary()">WhatsApp Share</button></div><div class="field"><label>বেকআপ ফাইল পুনৰুদ্ধাৰ / Restore JSON backup</label><input type="file" id="restoreFile" accept="application/json"></div><button class="btn alt" onclick="restoreJSON()">পুনৰুদ্ধাৰ / Restore</button><p class="muted">তথ্য এই ডিভাইচৰ ব্ৰাউজাৰ/এপত সংৰক্ষিত হয়। এপৰ ডাটা মচিলে তথ্য হেৰাব পাৰে। নিয়মিত বেকআপ লওক।</p></section>
+<div class="footer">BEROJGAR • Panchayat Work Management</div></main>
 <script>
-const KEY='berojgar_bilingual_v1';
-let db={works:[],workers:[],attendance:[]}, lang='as';
-try{const saved=localStorage.getItem(KEY);if(saved)db=JSON.parse(saved)}catch(e){}
-const $=id=>document.getElementById(id);
-function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
-function t(as,en){return lang==='as'?as:en}
-function toggleLang(){lang=lang==='as'?'en':'as';document.documentElement.lang=lang;document.querySelectorAll('[data-as]').forEach(el=>el.textContent=el.dataset[lang]);$('langBtn').textContent=lang==='as'?'English':'অসমীয়া';render()}
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.panel).classList.add('active');render()}));
-function addWork(){const name=$('workName').value.trim();if(!name){alert(t('কামৰ নাম লিখক','Enter work name'));return}db.works.push({id:Date.now(),name,ward:$('workWard').value,amount:$('workAmount').value,start:$('workStart').value,end:$('workEnd').value,details:$('workDetails').value});['workName','workWard','workAmount','workStart','workEnd','workDetails'].forEach(x=>$(x).value='');save()}
-function addWorker(){const name=$('workerName').value.trim();if(!name){alert(t('শ্ৰমিকৰ নাম লিখক','Enter worker name'));return}db.workers.push({id:Date.now(),name,card:$('workerCard').value,mobile:$('workerMobile').value});['workerName','workerCard','workerMobile'].forEach(x=>$(x).value='');save()}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function render(){ $('workList').innerHTML=db.works.length?db.works.map(w=>`<div class="job"><strong>${esc(w.name)}</strong><br><span class="muted">${esc(w.ward)} • ₹${esc(w.amount||'0')}</span><p>${esc(w.details)}</p><button class="btn light" onclick="removeWork(${w.id})">${t('মচক','Delete')}</button></div>`).join(''):t('এতিয়ালৈ কোনো কাম যোগ কৰা হোৱা নাই।','No work added yet.');
-$('workerList').innerHTML=db.workers.length?db.workers.map(w=>`<div class="job"><strong>${esc(w.name)}</strong><br><span class="muted">${t('জব কাৰ্ড','Job card')}: ${esc(w.card)} • ${esc(w.mobile)}</span><br><button class="btn light" onclick="removeWorker(${w.id})">${t('মচক','Delete')}</button></div>`).join(''):t('এতিয়ালৈ কোনো শ্ৰমিক যোগ কৰা হোৱা নাই।','No workers added yet.');
-$('attWork').innerHTML=db.works.map(w=>`<option value="${w.id}">${esc(w.name)}</option>`).join('');$('attWorkers').innerHTML=db.workers.length?db.workers.map(w=>`<label><input style="width:auto" type="checkbox" class="present" value="${w.id}" checked> ${esc(w.name)}</label>`).join(''):t('প্ৰথমে শ্ৰমিক যোগ কৰক।','Add workers first.');
-$('publicJobs').innerHTML=db.works.length?db.works.map(w=>`<div class="card"><span class="tag">${t('ৰাজহুৱা তথ্য','Public information')}</span><h3>${esc(w.name)}</h3><p>${esc(w.details)}</p><p><b>${t('গাঁও / ৱাৰ্ড','Village / Ward')}:</b> ${esc(w.ward)}</p><p><b>${t('আবণ্টিত ধন','Allocated amount')}:</b> ₹${esc(w.amount||'0')}</p><p><b>${t('সময়সীমা','Timeline')}:</b> ${esc(w.start)} — ${esc(w.end)}</p></div>`).join(''):`<div class="card muted">${t('এতিয়ালৈ ৰাজহুৱা তথ্য নাই।','No public work information yet.')}</div>`;
-$('attList').innerHTML=db.attendance.length?db.attendance.slice().reverse().map(a=>`<div class="job">${esc(a.date)} — ${esc((db.works.find(w=>w.id===a.workId)||{}).name||'')}<br><span class="muted">${t('উপস্থিত','Present')}: ${a.presentNames.map(esc).join(', ')||'—'}</span></div>`).join(''):'<span class="muted">'+t('ৰেকৰ্ড নাই।','No records.')+'</span>'}
-function removeWork(id){if(confirm(t('এই কামটো মচিবনে?','Delete this work?'))){db.works=db.works.filter(x=>x.id!==id);save()}}
-function removeWorker(id){if(confirm(t('এই শ্ৰমিকজনক মচিবনে?','Delete this worker?'))){db.workers=db.workers.filter(x=>x.id!==id);save()}}
-function saveAttendance(){const workId=Number($('attWork').value),date=$('attDate').value;if(!workId||!date){alert(t('কাম আৰু তাৰিখ বাছনি কৰক।','Select work and date.'));return}const ids=[...document.querySelectorAll('.present:checked')].map(x=>Number(x.value));db.attendance.push({workId,date,presentNames:db.workers.filter(w=>ids.includes(w.id)).map(w=>w.name)});save();$('attMessage').textContent=t('উপস্থিতি সংৰক্ষণ হ’ল।','Attendance saved.')}
-function download(name,content,type){
-  try{
-    if(window.AndroidBridge &&
-       typeof window.AndroidBridge.saveFile==='function'){
-      const bytes=new TextEncoder().encode(content);
-      let binary='';
-      for(let i=0;i<bytes.length;i+=0x8000){
-        binary+=String.fromCharCode(
-          ...bytes.subarray(i,i+0x8000)
-        );
-      }
-      window.AndroidBridge.saveFile(name,type,btoa(binary));
-      return;
-    }
-
-    const a=document.createElement('a');
-    const url=URL.createObjectURL(
-      new Blob([content],{type:type})
-    );
-    a.href=url;
-    a.download=name;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),1500);
-
-  }catch(e){
-    alert('ফাইল সংৰক্ষণ কৰিব পৰা নগ’ল: '+e.message);
-  }
-}
-function backupJSON(){download('BEROJGAR-backup.json',JSON.stringify(db,null,2),'application/json')}
-function exportCSV(){let rows=[['Work','Village/Ward','Allocated Amount','Start','End','Details'],...db.works.map(w=>[w.name,w.ward,w.amount,w.start,w.end,w.details])];let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');download('BEROJGAR-works.csv',csv,'text/csv;charset=utf-8')}
-function restoreJSON(){const f=$('restoreFile').files[0];if(!f){alert(t('প্ৰথমে ফাইল বাছনি কৰক।','Choose a file first.'));return}const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!Array.isArray(x.works)||!Array.isArray(x.workers)||!Array.isArray(x.attendance))throw Error();if(confirm(t('বৰ্তমানৰ তথ্য সলনি কৰি বেকআপ ল’বনে?','Replace current data with this backup?'))){db=x;save();alert(t('বেকআপ সফলভাৱে পুনৰ সংস্থাপন হ’ল।','Backup restored.'))}}catch(e){alert(t('এইটো বৈধ BEROJGAR বেকআপ নহয়।','This is not a valid BEROJGAR backup.'))}};r.readAsText(f)}
-$('attDate').value=new Date().toISOString().slice(0,10);render();
-</script>
-</body>
-</html>
+const KEY='berojgar_v2';let db=load();let english=false;
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{workers:[],works:[],attendance:[]}}catch(e){return{workers:[],works:[],attendance:[]}}}function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function money(n){return '₹'+Number(n||0).toLocaleString('en-IN')}
+function showTab(id,btn){document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!==id));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b===btn));if(id==='attendance')renderAttendance();}
+function toggleLang(){english=!english;document.getElementById('langBtn').textContent=english?'অসমীয়া':'English';document.getElementById('tagline').textContent=english?'Village Panchayat work, worker attendance and public information in one place':'গাঁও পঞ্চায়তৰ কাম, শ্ৰমিকৰ উপস্থিতি আৰু ৰাজহুৱা তথ্য একেটা ঠাইত'} }
+function fileData(file){return new Promise((resolve,reject)=>{if(!file)return resolve(null);let r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)})}async function filesData(input){let a=[];for(const f of [...input.files].slice(0,8)){if(f.size>2*1024*1024){alert('প্ৰতিখন ফটো ২ MB-তকৈ সৰু হ’ব লাগিব');continue}a.push(await fileData(f))}return a}
+function resetWork(){workForm.reset();workId.value=''}function resetWorker(){workerForm.reset();workerId.value=''}
+workForm.addEventListener('submit',async e=>{e.preventDefault();let photos=await filesData(workPhotos);let old=db.works.find(x=>x.id===workId.value);let w={id:workId.value||id(),name:workName.value.trim(),ward:workWard.value,budget:workBudget.value,start:workStart.value,end:workEnd.value,desc:workDesc.value,photos:photos.length?photos:(old?.photos||[])};if(old)Object.assign(old,w);else db.works.push(w);resetWork();save();alert('কাম সংৰক্ষণ হ’ল / Work saved')});
+workerForm.addEventListener('submit',async e=>{e.preventDefault();let photo=await fileData(workerPhoto.files[0]);let old=db.workers.find(x=>x.id===workerId.value);let w={id:workerId.value||id(),name:workerName.value.trim(),job:workerJob.value,mobile:workerMobile.value,photo:photo||old?.photo||''};if(old)Object.assign(old,w);else db.workers.push(w);resetWorker();save();alert('শ্ৰমিক সংৰক্ষণ হ’ল / Worker saved')});
+function render(){workList.innerHTML=db.works.map(w=>`<div class="item"><div class="itemhead"><div><b>${esc(w.name)}</b><div class="muted">${esc(w.ward)} • ${money(w.budget)} • ${esc(w.start)} – ${esc(w.end)}</div></div><span class="pill">কাম</span></div><p>${esc(w.desc)}</p><div class="photos">${(w.photos||[]).map(p=>`<img class="photo" src="${p}">`).join('')}</div><div class="bar"><button class="btn alt" onclick="editWork('${w.id}')">সম্পাদনা / Edit</button><button class="btn red" onclick="delWork('${w.id}')">Delete</button><button class="btn alt" onclick="shareWork('${w.id}')">WhatsApp</button></div></div>`).join('')||'<p class="muted">এতিয়াও কোনো কাম যোগ কৰা হোৱা নাই।</p>';
+workerList.innerHTML=db.workers.map(w=>`<div class="item itemhead"><div style="display:flex;gap:10px;align-items:center">${w.photo?`<img class="photo" src="${w.photo}">`:''}<div><b>${esc(w.name)}</b><div class="muted">জব কাৰ্ড: ${esc(w.job)} • মোবাইল: ${esc(w.mobile)}</div></div></div><div><button class="btn alt" onclick="editWorker('${w.id}')">Edit</button> <button class="btn red" onclick="delWorker('${w.id}')">Delete</button></div></div>`).join('')||'<p class="muted">এতিয়াও কোনো শ্ৰমিক যোগ কৰা হোৱা নাই।</p>';
+attWork.innerHTML='<option value="">কাম বাছনি কৰক / Select work</option>'+db.works.map(w=>`<option value="${w.id}">${esc(w.name)}</option>`).join('');publicList.innerHTML=db.works.map(w=>`<div class="item"><b>${esc(w.name)}</b><p>${esc(w.ward)} • আবণ্টিত ধন: ${money(w.budget)}</p><p>${esc(w.desc)}</p><p class="muted">${esc(w.start)} – ${esc(w.end)}</p><div class="photos">${(w.photos||[]).map(p=>`<img class="photo" src="${p}">`).join('')}</div></div>`).join('')||'<p class="muted">ৰাজহুৱা তথ্য উপলব্ধ নহয়।</p>';renderAttendance()}
+function editWork(x){let w=db.works.find(a=>a.id===x);workId.value=w.id;workName.value=w.name;workWard.value=w.ward;workBudget.value=w.budget;workStart.value=w.start;workEnd.value=w.end;workDesc.value=w.desc;showTab('works',document.querySelector('[data-tab=works]'));scrollTo(0,0)}function editWorker(x){let w=db.workers.find(a=>a.id===x);workerId.value=w.id;workerName.value=w.name;workerJob.value=w.job;workerMobile.value=w.mobile;showTab('workers',document.querySelector('[data-tab=workers]'));scrollTo(0,0)}
+function delWork(x){if(confirm('এই কামটো মচিবনে?')){db.works=db.works.filter(w=>w.id!==x);save()}}function delWorker(x){if(confirm('এই শ্ৰমিকজনক মচিবনে?')){db.workers=db.workers.filter(w=>w.id!==x);save()}}
+function renderAttendance(){if(!attDate.value)attDate.value=new Date().toISOString().slice(0,10);let wid=attWork.value;if(!wid){attendanceList.innerHTML='<p class="muted">প্ৰথমে কাম আৰু তাৰিখ বাছনি কৰক।</p>';return}let rec=db.attendance.find(a=>a.workId===wid&&a.date===attDate.value);attendanceList.innerHTML=db.workers.map(w=>{let old=rec?.records?.[w.id];return `<div class="workerrow"><div><b>${esc(w.name)}</b><div class="muted">${esc(w.job)}</div></div><div class="status"><label><input type="radio" name="st_${w.id}" value="P" ${old==='P'?'checked':''}> উপস্থিত / Present</label><label><input type="radio" name="st_${w.id}" value="A" ${old==='A'?'checked':''}> অনুপস্থিত / Absent</label></div></div>`}).join('')||'<p>শ্ৰমিক যোগ কৰক।</p>'}
+attDate.addEventListener('change',renderAttendance);attWork.addEventListener('change',renderAttendance);
+function saveAttendance(){let wid=attWork.value,date=attDate.value;if(!wid||!date){alert('কাম আৰু তাৰিখ বাছনি কৰক');return}let records={};for(const w of db.workers){let el=document.querySelector(`input[name="st_${w.id}"]:checked`);if(el)records[w.id]=el.value}for(const workerId of Object.keys(records)){let conflict=db.attendance.find(a=>a.date===date&&a.workId!==wid&&a.records?.[workerId]);if(conflict){let w=db.workers.find(x=>x.id===workerId);let work=db.works.find(x=>x.id===conflict.workId);alert(`${w?.name||'শ্ৰমিক'}-ক এই তাৰিখত ইতিমধ্যে “${work?.name||'অন্য কাম'}”ত উপস্থিতি দিয়া হৈছে। একেদিনাই দ্বিতীয় কামত দিব নোৱাৰিব।`);return}}let rec=db.attendance.find(a=>a.workId===wid&&a.date===date);if(rec)rec.records=records;else db.attendance.push({workId:wid,date,records});save();alert('উপস্থিতি সংৰক্ষণ হ’ল / Attendance saved')}
+function shareWork(x){let w=db.works.find(a=>a.id===x);let t=`BEROJGAR\nকাম: ${w.name}\nৱাৰ্ড: ${w.ward}\nআবণ্টিত ধন: ${money(w.budget)}\nসময়: ${w.start} – ${w.end}\nবিৱৰণ: ${w.desc}`;window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}
+function shareSummary(){let t='BEROJGAR — Panchayat Work Management\nমুঠ কাম: '+db.works.length+'\nমুঠ শ্ৰমিক: '+db.workers.length+'\nমুঠ উপস্থিতিৰ ৰেকৰ্ড: '+db.attendance.length;window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}
+function download(name,content,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}function backupJSON(){download('BEROJGAR-backup.json',JSON.stringify(db,null,2),'application/json')}
+function exportCSV(){let rows=[['Work','Date','Worker','Job card','Status']];db.attendance.forEach(a=>Object.entries(a.records||{}).forEach(([wid,s])=>{let w=db.workers.find(x=>x.id===wid),job=db.works.find(x=>x.id===a.workId);rows.push([job?.name||'',a.date,w?.name||'',w?.job||'',s==='P'?'Present':'Absent'])}));let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');download('BEROJGAR-attendance.csv',csv,'text/csv;charset=utf-8')}
+async function restoreJSON(){let f=restoreFile.files[0];if(!f){alert('ফাইল বাছনি কৰক');return}try{let x=JSON.parse(await f.text());if(!Array.isArray(x.workers)||!Array.isArray(x.works)||!Array.isArray(x.attendance))throw 0;if(confirm('বৰ্তমানৰ তথ্যৰ ঠাইত বেকআপৰ তথ্য আহিব। আগবাঢ়িবনে?')){db=x;save();alert('Restore সম্পূৰ্ণ')}}catch(e){alert('সঠিক BEROJGAR JSON ফাইল নহয়')}}
+render();
+</script></body></html>
