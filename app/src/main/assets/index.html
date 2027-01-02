@@ -21,7 +21,7 @@ function load(){try{return JSON.parse(localStorage.getItem(KEY))||{workers:[],wo
 function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function money(n){return '₹'+Number(n||0).toLocaleString('en-IN')}
 function showTab(id,btn){document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!==id));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b===btn));if(id==='attendance')renderAttendance();}
 function toggleLang(){english=!english;document.getElementById('langBtn').textContent=english?'অসমীয়া':'English';document.getElementById('tagline').textContent=english?'Village Panchayat work, worker attendance and public information in one place':'গাঁও পঞ্চায়তৰ কাম, শ্ৰমিকৰ উপস্থিতি আৰু ৰাজহুৱা তথ্য একেটা ঠাইত'}
-function fileData(file){return new Promise((resolve,reject)=>{if(!file)return resolve(null);let r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)})}function fileData(file){
+function fileData(file){
  return new Promise((resolve,reject)=>{
   if(!file)return resolve(null);
   const img=new Image();
@@ -29,11 +29,11 @@ function fileData(file){return new Promise((resolve,reject)=>{if(!file)return re
   reader.onload=e=>{
    img.onload=()=>{
     const canvas=document.createElement('canvas');
-    const scale=Math.min(1,1600/Math.max(img.width,img.height));
+    const scale=Math.min(1,1200/Math.max(img.width,img.height));
     canvas.width=Math.round(img.width*scale);
     canvas.height=Math.round(img.height*scale);
     canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
-    resolve(canvas.toDataURL('image/jpeg',0.7));
+    resolve(canvas.toDataURL('image/jpeg',0.65));
    };
    img.onerror=reject;
    img.src=e.target.result;
@@ -45,12 +45,12 @@ function fileData(file){return new Promise((resolve,reject)=>{if(!file)return re
 async function filesData(input){
  let a=[];
  for(const f of [...input.files].slice(0,8)){
-  if(!f.type.startsWith('image/'))continue;
-  a.push(await fileData(f));
+  if(f.type.startsWith('image/')){
+   a.push(await fileData(f));
+  }
  }
- return a;
-}{let a=[];for(const f of [...input.files].slice(0,8)){if(f.size>2*1024*1024){alert('প্ৰতিখন ফটো ২ MB-তকৈ সৰু হ’ব লাগিব');continue}a.push(await fileData(f))}return a}
-function resetWork(){workForm.reset();workId.value=''}function resetWorker(){workerForm.reset();workerId.value=''}
+ return a;}
+ function resetWork(){workForm.reset();workId.value=''}function resetWorker(){workerForm.reset();workerId.value=''}
 workForm.addEventListener('submit',async e=>{e.preventDefault();let photos=await filesData(workPhotos);let old=db.works.find(x=>x.id===workId.value);let w={id:workId.value||id(),name:workName.value.trim(),ward:workWard.value,budget:workBudget.value,start:workStart.value,end:workEnd.value,desc:workDesc.value,photos:photos.length?photos:(old?.photos||[])};if(old)Object.assign(old,w);else db.works.push(w);resetWork();save();alert('কাম সংৰক্ষণ হ’ল / Work saved')});
 workerForm.addEventListener('submit',async e=>{e.preventDefault();let photo=await fileData(workerPhoto.files[0]);let old=db.workers.find(x=>x.id===workerId.value);let w={id:workerId.value||id(),name:workerName.value.trim(),job:workerJob.value,mobile:workerMobile.value,photo:photo||old?.photo||''};if(old)Object.assign(old,w);else db.workers.push(w);resetWorker();save();alert('শ্ৰমিক সংৰক্ষণ হ’ল / Worker saved')});
 function render(){workList.innerHTML=db.works.map(w=>`<div class="item"><div class="itemhead"><div><b>${esc(w.name)}</b><div class="muted">${esc(w.ward)} • ${money(w.budget)} • ${esc(w.start)} – ${esc(w.end)}</div></div><span class="pill">কাম</span></div><p>${esc(w.desc)}</p><div class="photos">${(w.photos||[]).map(p=>`<img class="photo" src="${p}">`).join('')}</div><div class="bar"><button class="btn alt" onclick="editWork('${w.id}')">সম্পাদনা / Edit</button><button class="btn red" onclick="delWork('${w.id}')">Delete</button><button class="btn alt" onclick="shareWork('${w.id}')">WhatsApp</button></div></div>`).join('')||'<p class="muted">এতিয়াও কোনো কাম যোগ কৰা হোৱা নাই।</p>';
