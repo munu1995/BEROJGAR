@@ -39,4 +39,181 @@ function download(name,content,type){let a=document.createElement('a'),u=URL.cre
 function exportCSV(){let rows=[['Work','Date','Worker','Job card','Status']];db.attendance.forEach(a=>Object.entries(a.records||{}).forEach(([wid,s])=>{let w=db.workers.find(x=>x.id===wid),job=db.works.find(x=>x.id===a.workId);rows.push([job?.name||'',a.date,w?.name||'',w?.job||'',s==='P'?'Present':'Absent'])}));let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');download('BEROJGAR-attendance.csv',csv,'text/csv;charset=utf-8')}
 async function restoreJSON(){let f=restoreFile.files[0];if(!f){alert('ফাইল বাছনি কৰক');return}try{let x=JSON.parse(await f.text());if(!Array.isArray(x.workers)||!Array.isArray(x.works)||!Array.isArray(x.attendance))throw 0;if(confirm('বৰ্তমানৰ তথ্যৰ ঠাইত বেকআপৰ তথ্য আহিব। আগবাঢ়িবনে?')){db=x;save();alert('Restore সম্পূৰ্ণ')}}catch(e){alert('সঠিক BEROJGAR JSON ফাইল নহয়')}}
 render();
-</script></body></html>
+// BEROJGAR: Attendance History + Firebase Cloud Backup
+(function () {
+  const config = {
+    apiKey: "AIzaSyAnR2RUrwMcZbvEMjyw8bQparIe5ouNib",
+    authDomain: "berojgar-2dfaf.firebaseapp.com",
+    projectId: "berojgar-2dfaf",
+    storageBucket: "berojgar-2dfaf.firebasestorage.app",
+    messagingSenderId: "965038263463",
+    appId: "1:965038263463:web:03f7aa9fafed48eac15f82"
+  };
+
+  // Attendance history
+  const history = document.createElement("div");
+  history.id = "attendanceHistory";
+  history.className = "item";
+  history.innerHTML = "<h3>উপস্থিতিৰ ৰেকৰ্ড / Attendance History</h3>";
+  document.getElementById("attendanceList").after(history);
+
+  function showHistory() {
+    history.innerHTML = "<h3>উপস্থিতিৰ ৰেকৰ্ড / Attendance History</h3>";
+    const records = [...db.attendance].reverse();
+
+    if (!records.length) {
+      history.innerHTML += "<p>এতিয়াও উপস্থিতিৰ ৰেকৰ্ড নাই।</p>";
+      return;
+    }
+
+    records.forEach(a => {
+      const work = db.works.find(w => w.id === a.workId);
+      let html = `<p><b>${esc(work?.name || "কাম")}</b> — ${esc(a.date)}</p>`;
+      Object.entries(a.records || {}).forEach(([wid, status]) => {
+        const worker = db.workers.find(w => w.id === wid);
+        html += `<p>${esc(worker?.name || "শ্ৰমিক")} : ${
+          status === "P" ? "উপস্থিত / Present" : "অনুপস্থিত / Absent"
+        }</p>`;
+      });
+      history.innerHTML += `<div class="item">${html}</div>`;
+    });
+  }
+
+  const oldSaveAttendance = window.saveAttendance;
+  window.saveAttendance = function () {
+    oldSaveAttendance();
+    showHistory();
+  };
+  showHistory();
+
+  // Cloud backup panel
+  const panel = document.createElement("section");
+  panel.className = "panel";
+  panel.innerHTML = `
+    <h2>ক্লাউড বেকআপ / Cloud Backup</h2>
+    <p>Firebase একাউণ্টে লগইন কৰি তথ্য ক্লাউডত সংৰক্ষণ কৰক।</p>
+    <div class="field">
+      <label>Email</label>
+      <input id="cloudEmail" type="email" placeholder="আপোনাৰ Firebase email">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input id="cloudPassword" type="password" placeholder="Password">
+    </div>
+    <div class="bar">
+      <button class="btn" id="cloudLogin">Login</button>
+      <button class="btn alt" id="cloudLogout">Logout</button>
+    </div>
+    <p id="cloudStatus">Firebase সংযোগৰ অপেক্ষাত...</p>
+    <div class="bar">
+      <button class="btn" id="cloudBackup">Cloud Backup</button>
+      <button class="btn alt" id="cloudRestore">Cloud Restore</button>
+    </div>
+  `;
+  document.querySelector("main").insertBefore(
+    panel, document.querySelector(".footer")
+  );
+
+  function loadScript(url) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = url;
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+
+  let auth, cloudDB;
+  const status = document.getElementById("cloudStatus");
+
+  async function startFirebase() {
+    try {
+      await loadScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js");
+      await loadScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js");
+      await loadScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js");
+
+      if (!firebase.apps.length) firebase.initializeApp(config);
+      auth = firebase.auth();
+      cloudDB = firebase.firestore();
+
+      auth.onAuthStateChanged(user => {
+        status.textContent = user
+          ? "লগইন হৈছে: " + user.email
+          : "এতিয়াও লগইন কৰা হোৱা নাই।";
+      });
+    } catch (e) {
+      status.textContent = "Firebase সংযোগ হোৱা নাই। Internet পৰীক্ষা কৰক।";
+    }
+  }
+
+  document.getElementById("cloudLogin").onclick = async function () {
+    if (!auth) return alert("Firebase এতিয়াও সাজু হোৱা নাই।");
+    try {
+      await auth.signInWithEmailAndPassword(
+        document.getElementById("cloudEmail").value.trim(),
+        document.getElementById("cloudPassword").value
+      );
+      alert("Login সফল হৈছে।");
+    } catch (e) {
+      alert("Login হোৱা নাই: " + e.message);
+    }
+  };
+
+  document.getElementById("cloudLogout").onclick = async function () {
+    if (auth) await auth.signOut();
+  };
+
+  document.getElementById("cloudBackup").onclick = async function () {
+    const user = auth?.currentUser;
+    if (!user) return alert("প্ৰথমে Login কৰক।");
+
+    try {
+      const payload = JSON.stringify(db);
+      if (payload.length > 850000) {
+        return alert("বেকআপৰ আকাৰ বেছি হৈছে। ফটোসমূহৰ বাবে সীমা অতিক্ৰম হৈছে।");
+      }
+
+      await cloudDB.collection("users").doc(user.uid)
+        .collection("backup").doc("current")
+        .set({
+          payload,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+      alert("Cloud Backup সফল হৈছে।");
+    } catch (e) {
+      alert("Cloud Backup হোৱা নাই: " + e.message);
+    }
+  };
+
+  document.getElementById("cloudRestore").onclick = async function () {
+    const user = auth?.currentUser;
+    if (!user) return alert("প্ৰথমে Login কৰক।");
+
+    if (!confirm("Cloud Backup-ৰ তথ্যই বৰ্তমানৰ তথ্য সলনি কৰিব। আগবাঢ়িবনে?")) return;
+
+    try {
+      const snap = await cloudDB.collection("users").doc(user.uid)
+        .collection("backup").doc("current").get();
+
+      if (!snap.exists) return alert("Cloud Backup পোৱা নগ'ল।");
+
+      const restored = JSON.parse(snap.data().payload);
+      if (!Array.isArray(restored.workers) ||
+          !Array.isArray(restored.works) ||
+          !Array.isArray(restored.attendance)) {
+        return alert("Backup তথ্য সঠিক নহয়।");
+      }
+
+      db = restored;
+      save();
+      showHistory();
+      alert("Cloud Restore সফল হৈছে।");
+    } catch (e) {
+      alert("Restore হোৱা নাই: " + e.message);
+    }
+  };
+
+  startFirebase();
+})();</script>-</script></body></html>
