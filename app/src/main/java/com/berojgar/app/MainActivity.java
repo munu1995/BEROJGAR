@@ -1,3 +1,4 @@
+
 package com.berojgar.app;
 
 import android.app.Activity;
@@ -7,6 +8,7 @@ import android.webkit.WebViewClient;
 import android.webkit.WebChromeClient;
 import android.webkit.ValueCallback;
 import android.webkit.WebSettings;
+import android.webkit.WebResourceRequest;
 import android.webkit.JavascriptInterface;
 import android.content.Intent;
 import android.net.Uri;
@@ -26,7 +28,8 @@ public class MainActivity extends Activity {
 
     public class AndroidBridge {
         @JavascriptInterface
-        public void saveFile(String filename, String mimeType, String base64Data) {
+        public void saveFile(String filename, String mimeType,
+                             String base64Data) {
             try {
                 pendingBytes = Base64.decode(base64Data, Base64.DEFAULT);
                 pendingMime = mimeType == null
@@ -66,7 +69,43 @@ public class MainActivity extends Activity {
             new AndroidBridge(), "AndroidBridge"
         );
 
-        webView.setWebViewClient(new WebViewClient());
+        webView.setWebViewClient(new WebViewClient() {
+
+            @Override
+            public boolean shouldOverrideUrlLoading(
+                    WebView view, WebResourceRequest request) {
+                return handleExternalUrl(request.getUrl().toString());
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(
+                    WebView view, String url) {
+                return handleExternalUrl(url);
+            }
+
+            private boolean handleExternalUrl(String url) {
+                Uri uri = Uri.parse(url);
+                String scheme = uri.getScheme();
+
+                if (scheme == null ||
+                    scheme.equals("file") ||
+                    scheme.equals("https") ||
+                    scheme.equals("http")) {
+                    return false;
+                }
+
+                try {
+                    Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+                    startActivity(intent);
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this,
+                        "এই লিংক খোলিব পৰা নাই। WhatsApp ইনষ্টল আছে নে চাওক।",
+                        Toast.LENGTH_LONG).show();
+                }
+
+                return true;
+            }
+        });
 
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
@@ -80,9 +119,16 @@ public class MainActivity extends Activity {
                 }
 
                 fileCallback = callback;
-                startActivityForResult(
-                    params.createIntent(), FILE_REQUEST
-                );
+
+                try {
+                    startActivityForResult(
+                        params.createIntent(), FILE_REQUEST
+                    );
+                } catch (Exception e) {
+                    fileCallback = null;
+                    callback.onReceiveValue(null);
+                }
+
                 return true;
             }
         });
