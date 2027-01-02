@@ -63,7 +63,23 @@ attDate.addEventListener('change',renderAttendance);attWork.addEventListener('ch
 function saveAttendance(){let wid=attWork.value,date=attDate.value;if(!wid||!date){alert('কাম আৰু তাৰিখ বাছনি কৰক');return}let records={};for(const w of db.workers){let el=document.querySelector(`input[name="st_${w.id}"]:checked`);if(el)records[w.id]=el.value}for(const workerId of Object.keys(records)){let conflict=db.attendance.find(a=>a.date===date&&a.workId!==wid&&a.records?.[workerId]);if(conflict){let w=db.workers.find(x=>x.id===workerId);let work=db.works.find(x=>x.id===conflict.workId);alert(`${w?.name||'শ্ৰমিক'}-ক এই তাৰিখত ইতিমধ্যে “${work?.name||'অন্য কাম'}”ত উপস্থিতি দিয়া হৈছে। একেদিনাই দ্বিতীয় কামত দিব নোৱাৰিব।`);return}}let rec=db.attendance.find(a=>a.workId===wid&&a.date===date);if(rec)rec.records=records;else db.attendance.push({workId:wid,date,records});save();alert('উপস্থিতি সংৰক্ষণ হ’ল / Attendance saved')}
 function shareWork(x){let w=db.works.find(a=>a.id===x);let t=`BEROJGAR\nকাম: ${w.name}\nৱাৰ্ড: ${w.ward}\nআবণ্টিত ধন: ${money(w.budget)}\nসময়: ${w.start} – ${w.end}\nবিৱৰণ: ${w.desc}`;window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}
 function shareSummary(){let t='BEROJGAR — Panchayat Work Management\nমুঠ কাম: '+db.works.length+'\nমুঠ শ্ৰমিক: '+db.workers.length+'\nমুঠ উপস্থিতিৰ ৰেকৰ্ড: '+db.attendance.length;window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}
-function download(name,content,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}function backupJSON(){download('BEROJGAR-backup.json',JSON.stringify(db,null,2),'application/json')}
+function download(name,content,type){
+ if(window.AndroidBridge && AndroidBridge.saveFile){
+  const bytes=new TextEncoder().encode(content);
+  let binary='';
+  for(let i=0;i<bytes.length;i+=8192){
+   binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+  }
+  AndroidBridge.saveFile(name,type,btoa(binary));
+  return;
+ }
+ let a=document.createElement('a');
+ let u=URL.createObjectURL(new Blob([content],{type}));
+ a.href=u;
+ a.download=name;
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(u),1000);
+}
 function exportCSV(){let rows=[['Work','Date','Worker','Job card','Status']];db.attendance.forEach(a=>Object.entries(a.records||{}).forEach(([wid,s])=>{let w=db.workers.find(x=>x.id===wid),job=db.works.find(x=>x.id===a.workId);rows.push([job?.name||'',a.date,w?.name||'',w?.job||'',s==='P'?'Present':'Absent'])}));let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');download('BEROJGAR-attendance.csv',csv,'text/csv;charset=utf-8')}
 async function restoreJSON(){let f=restoreFile.files[0];if(!f){alert('ফাইল বাছনি কৰক');return}try{let x=JSON.parse(await f.text());if(!Array.isArray(x.workers)||!Array.isArray(x.works)||!Array.isArray(x.attendance))throw 0;if(confirm('বৰ্তমানৰ তথ্যৰ ঠাইত বেকআপৰ তথ্য আহিব। আগবাঢ়িবনে?')){db=x;save();alert('Restore সম্পূৰ্ণ')}}catch(e){alert('সঠিক BEROJGAR JSON ফাইল নহয়')}}
 render();
